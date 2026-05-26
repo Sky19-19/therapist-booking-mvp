@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MindBridge｜多端登录咨询预约 Web MVP</title>
+    <meta
+      name="description"
+      content="面向来访者、咨询师和平台运营的多端登录心理咨询预约 Web MVP。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="MindBridge">
+        <span class="brand-mark">M</span>
+        <span>
+          <strong>MindBridge</strong>
+          <small>咨询师获客与预约系统 MVP</small>
+        </span>
+      </a>
+      <div class="session-bar">
+        <span class="session-pill" id="sessionLabel">未登录</span>
+        <button class="button ghost" id="logoutButton" type="button" hidden>退出</button>
+      </div>
+    </header>
+
+    <main class="login-screen" id="loginScreen">
+      <section class="login-hero">
+        <p class="eyebrow">Multi-portal Web MVP</p>
+        <h1>把咨询师主页、初筛、接待、预约和付款，拆成清楚的多端工作台。</h1>
+        <p class="lead">
+          来访者只看到咨询师介绍、自己的问卷和预约；咨询师只处理线索、家长沟通和排期；平台端负责咨询师主页、规则与数据配置。这样产品逻辑更接近真实上线形态。
+        </p>
+      </section>
+
+      <section class="login-grid" aria-label="选择登录端">
+        <article class="login-card">
+          <span class="card-index">01</span>
+          <h2>来访者端</h2>
+          <p>查看咨询师主页，提交初筛问卷，通过后阅读知情同意、预约、付款、改约或取消。</p>
+          <button class="button primary" data-login="client_demo" type="button">以来访者身份进入</button>
+        </article>
+        <article class="login-card">
+          <span class="card-index">02</span>
+          <h2>咨询师端</h2>
+          <p>处理新线索、判断接待、安排青少年家长沟通、开放预约、查看付款状态。</p>
+          <button class="button primary" data-login="therapist_liyusu" type="button">以咨询师身份进入</button>
+        </article>
+        <article class="login-card">
+          <span class="card-index">03</span>
+          <h2>平台管理端</h2>
+          <p>管理咨询师主页、费用、预约规则、知情同意书和演示数据，用于产品配置。</p>
+          <button class="button primary" data-login="platform_admin" type="button">以平台管理员进入</button>
+        </article>
+      </section>
+    </main>
+
+    <main class="app-shell" id="appShell" hidden>
+      <aside class="sidebar">
+        <div class="account-card">
+          <p class="eyebrow">Current Account</p>
+          <h2 id="accountName"></h2>
+          <p id="accountRole"></p>
+        </div>
+        <nav class="side-nav" id="sideNav" aria-label="端内导航"></nav>
+      </aside>
+
+      <section class="workspace">
+        <section class="panel" id="panel-client-home" data-panel="client-home">
+          <div class="profile-hero">
+            <div>
+              <p class="eyebrow">咨询师主页</p>
+              <h2 id="profileName"></h2>
+              <p id="profileIntro"></p>
+              <div class="tag-row" id="profileTags"></div>
+            </div>
+            <button class="button primary" data-panel-target="client-intake" type="button">填写初筛问卷</button>
+          </div>
+          <div class="profile-grid">
+            <article class="profile-card">
+              <h3>适合讨论的议题</h3>
+              <ul id="profileTopics"></ul>
+            </article>
+            <article class="profile-card">
+              <h3>专业背景</h3>
+              <ul id="profileBackground"></ul>
+            </article>
+            <article class="profile-card">
+              <h3>咨询设置</h3>
+              <ul id="profileSettings"></ul>
+            </article>
+            <article class="profile-card caution">
+              <h3>危机边界</h3>
+              <p>这里不是危机干预通道。如你或身边的人正处于自伤、他伤或急性危险中，请优先联系当地急救、医院或危机干预资源。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-client-intake" data-panel="client-intake">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">来访者端</p>
+              <h2>提交初筛问卷</h2>
+              <p>问卷只用于初步接待判断，请避免填写身份证号、详细病历等高度敏感信息。</p>
+            </div>
+          </div>
+          <form class="form-card" id="intakeForm" novalidate>
+            <div class="field-grid">
+              <label>
+                <span>姓名/称呼</span>
+                <input name="name" autocomplete="name" required />
+              </label>
+              <label>
+                <span>联系方式</span>
+                <input name="contact" autocomplete="tel" required />
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>
+                <span>来访对象</span>
+                <select name="clientType" required>
+                  <option value="">请选择</option>
+                  <option>本人</option>
+                  <option>孩子/青少年</option>
+                  <option>家庭成员</option>
+                  <option>暂不确定</option>
+                </select>
+              </label>
+              <label>
+                <span>年龄段</span>
+                <select name="ageRange" required>
+                  <option value="">请选择</option>
+                  <option>14 岁以下</option>
+                  <option>14-17 岁</option>
+                  <option>18-25 岁</option>
+                  <option>26 岁以上</option>
+                </select>
+              </label>
+            </div>
+            <fieldset>
+              <legend>主要想讨论的方向</legend>
+              <div class="check-grid">
+                <label><input type="checkbox" name="topics" value="情绪压力" /> 情绪压力</label>
+                <label><input type="checkbox" name="topics" value="亲子沟通" /> 亲子沟通</label>
+                <label><input type="checkbox" name="topics" value="人际关系" /> 人际关系</label>
+                <label><input type="checkbox" name="topics" value="儿童青少年适应" /> 儿童青少年适应</label>
+                <label><input type="checkbox" name="topics" value="自我探索" /> 自我探索</label>
+                <label><input type="checkbox" name="topics" value="其他" /> 其他</label>
+              </div>
+            </fieldset>
+            <label>
+              <span>简单描述目前的困扰</span>
+              <textarea name="summary" rows="5" maxlength="600" required></textarea>
+            </label>
+            <fieldset class="risk-box">
+              <legend>安全确认</legend>
+              <label><input type="radio" name="risk" value="无急性风险" required /> 目前没有自伤、他伤或急性危险</label>
+              <label><input type="radio" name="risk" value="需要优先危机资源" /> 目前存在自伤/他伤/急性危险，需要优先联系急救或危机干预</label>
+            </fieldset>
+            <div class="field-grid">
+              <label>
+                <span>咨询形式偏好</span>
+                <select name="mode" required>
+                  <option value="">请选择</option>
+                  <option>线上</option>
+                  <option>线下</option>
+                  <option>初步沟通后再确定</option>
+                </select>
+              </label>
+              <label>
+                <span>方便联系时间</span>
+                <input name="timeWindow" placeholder="例如：工作日晚间 / 周末下午" required />
+              </label>
+            </div>
+            <label class="consent">
+              <input name="privacyConsent" type="checkbox" required />
+              <span>我已阅读并理解：本问卷仅用于初步联系与匹配，不替代医疗诊断或危机干预。</span>
+            </label>
+            <button class="button primary form-submit" type="submit">提交预约申请</button>
+            <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel" id="panel-client-appointments" data-panel="client-appointments">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">来访者端</p>
+              <h2>我的申请与预约</h2>
+              <p>只显示当前来访者账号提交的问卷、家长沟通状态、预约和付款状态。</p>
+            </div>
+          </div>
+          <div class="lead-list" id="clientLeadList"></div>
+        </section>
+
+        <section class="panel" id="panel-therapist-dashboard" data-panel="therapist-dashboard">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">咨询师端</p>
+              <h2>今日工作台</h2>
+              <p>从这里进入接待判断、家长沟通、预约确认和付款跟踪。</p>
+            </div>
+            <button class="button secondary" id="seedDemo" type="button">生成演示数据</button>
+          </div>
+          <div class="stats-row" id="statsRow"></div>
+          <div class="timeline-card">
+            <h3>当前规则</h3>
+            <ol id="ruleSummary"></ol>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-therapist-leads" data-panel="therapist-leads">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">咨询师端</p>
+              <h2>线索接待队列</h2>
+              <p>先判断是否可接待；青少年来访必须完成 20 分钟家长沟通后，才开放预约。</p>
+            </div>
+            <div class="action-row">
+              <button class="button secondary" id="exportJson" type="button">导出 JSON</button>
+              <button class="button secondary" id="exportCsv" type="button">导出 CSV</button>
+            </div>
+          </div>
+          <div class="lead-list" id="therapistLeadList"></div>
+        </section>
+
+        <section class="panel" id="panel-therapist-schedule" data-panel="therapist-schedule">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">咨询师端</p>
+              <h2>预约与付款</h2>
+              <p>查看已开放预约、已预约、已付款和已取消的咨询安排。</p>
+            </div>
+          </div>
+          <div class="lead-list" id="scheduleList"></div>
+        </section>
+
+        <section class="panel" id="panel-admin-dashboard" data-panel="admin-dashboard">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">平台管理端</p>
+              <h2>运营总览</h2>
+              <p>平台视角查看线索、预约和付款状态。真实产品里这里会接入权限、审计和合规模块。</p>
+            </div>
+            <button class="button secondary" id="resetData" type="button">重置演示数据</button>
+          </div>
+          <div class="stats-row" id="adminStatsRow"></div>
+          <div class="lead-list" id="adminLeadList"></div>
+        </section>
+
+        <section class="panel" id="panel-admin-config" data-panel="admin-config">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">平台管理端</p>
+              <h2>咨询师主页与业务规则</h2>
+              <p>配置会影响来访者端展示和预约状态机。</p>
+            </div>
+          </div>
+          <form class="form-card" id="profileForm">
+            <label>
+              <span>主页标题</span>
+              <input name="displayName" required />
+            </label>
+            <label>
+              <span>主页简介</span>
+              <textarea name="intro" rows="4" required></textarea>
+            </label>
+            <label>
+              <span>标签，用中文逗号分隔</span>
+              <input name="tags" required />
+            </label>
+            <label>
+              <span>适合议题，每行一条</span>
+              <textarea name="topics" rows="4" required></textarea>
+            </label>
+            <label>
+              <span>专业背景，每行一条</span>
+              <textarea name="background" rows="4" required></textarea>
+            </label>
+            <div class="field-grid">
+              <label>
+                <span>咨询费用，用于模拟支付</span>
+                <input name="fee" type="number" min="0" step="50" required />
+              </label>
+              <label>
+                <span>单次咨询时长，分钟</span>
+                <input name="durationMinutes" type="number" min="50" step="5" required />
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>
+                <span>预约颗粒度，分钟</span>
+                <input name="slotMinutes" type="number" min="30" step="30" required />
+              </label>
+              <label>
+                <span>付款/取消/改约截止，小时</span>
+                <input name="cutoffHours" type="number" min="24" step="1" required />
+              </label>
+            </div>
+            <label>
+              <span>知情同意书</span>
+              <textarea name="consentText" rows="8" required></textarea>
+            </label>
+            <button class="button primary" type="submit">保存配置</button>
+            <p class="form-message" id="adminMessage" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <dialog class="consent-modal" id="consentDialog">
+      <form method="dialog" class="consent-card">
+        <p class="eyebrow">知情同意</p>
+        <h2>预约前请先阅读并确认</h2>
+        <div class="consent-content" id="consentContent"></div>
+        <label class="consent">
+          <input id="consentCheckbox" type="checkbox" />
+          <span>我已阅读并理解以上预约与服务边界。</span>
+        </label>
+        <div class="modal-actions">
+          <button class="button secondary" value="cancel" type="submit">稍后再说</button>
+          <button class="button primary" id="confirmConsent" value="default" type="button">确认并预约</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
